@@ -4,6 +4,7 @@
 #
 #   docker build -t orbita-servico .                    # nativo (padrão)
 #   docker build --target jvm -t orbita-servico:jvm .   # JVM, build rápido para desenvolvimento
+#   docker build --build-arg VERSAO=sha-1a2b3c4 .        # versão exposta no cabeçalho X-Orbita-Versao
 
 ARG GRAALVM_IMAGE=ghcr.io/graalvm/native-image-community:25
 ARG MAVEN_IMAGE=maven:3.9-eclipse-temurin-21
@@ -38,6 +39,8 @@ RUN --mount=type=cache,target=/root/.m2 mvn -q -B package -DskipTests
 FROM eclipse-temurin:21-jre AS jvm
 WORKDIR /app
 COPY --from=build-jvm /app/spring/target/*.jar app.jar
+ARG VERSAO=local
+ENV ORBITA_VERSAO=$VERSAO
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
 
 # ---------- runtime nativo (padrão) ----------
@@ -46,4 +49,6 @@ RUN useradd --system --uid 10001 orbita
 WORKDIR /app
 COPY --from=build-nativo --chown=orbita /app/servico /app/servico
 USER orbita
+ARG VERSAO=local
+ENV ORBITA_VERSAO=$VERSAO
 ENTRYPOINT ["/app/servico"]

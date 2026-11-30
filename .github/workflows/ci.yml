@@ -1,15 +1,19 @@
 name: CI
 
+# Roda em todo pull request e em pushes fora da main. Na main, o deploy.yml chama este
+# mesmo workflow (workflow_call) antes de gerar a imagem, então nada vai para produção sem testes.
 on:
-  push:
   pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   testes:
-    name: mvn verify
+    name: testes (mvn verify)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -18,12 +22,5 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: mvn -B -ntp verify
-
-  imagem:
-    name: docker build (JVM)
-    runs-on: ubuntu-latest
-    needs: testes
-    steps:
-      - uses: actions/checkout@v5
-      - run: docker build --target jvm -t orbitapay-negociacao:ci .
+      - name: Testes
+        run: mvn -B -ntp verify

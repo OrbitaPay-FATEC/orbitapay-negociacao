@@ -22,7 +22,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * configurado (ambiente local / docker compose em rede privada), deixa tudo passar.
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class FiltroDeChamadaInterna extends OncePerRequestFilter {
 
     public static final String CABECALHO = "X-Orbita-Interno";

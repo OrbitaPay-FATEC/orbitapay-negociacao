@@ -1,0 +1,20 @@
+# Render Blueprint do serviço orbitapay-negociacao (imagem pronta, gerada pela pipeline deste repositório).
+# Serve para recriar o serviço do zero: Render -> New -> Blueprint -> este repositório,
+# Blueprint Path = deploy/render.yaml. O grupo de variáveis orbitapay-interno (segredo interno e
+# URLs dos serviços) é compartilhado e está descrito no orbitapay-workspace.
+services:
+  - type: web
+    name: orbitapay-negociacao
+    runtime: image
+    image:
+      url: ghcr.io/orbitapay-fatec/orbitapay-negociacao:latest
+    plan: free
+    region: virginia
+    envVars:
+      - fromGroup: orbitapay-interno
+      - key: SPRING_MONGODB_DATABASE
+        value: orbita_negociacao
+      - key: MONGODB_URI
+        sync: false   # mongodb+srv://USUARIO:SENHA@CLUSTER/?retryWrites=true&w=majority
+      - key: SPRING_RABBITMQ_ADDRESSES
+        sync: false   # amqps://USUARIO:SENHA@HOST/VHOST (CloudAMQP)
